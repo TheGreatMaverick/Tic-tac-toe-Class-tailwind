@@ -1,39 +1,34 @@
-import { useEffect, useState } from "react";
 import "./App.css";
 import { Info, Fields } from "./components";
-import { store } from "./store";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  selectDraw,
+  selectCurrentPlayer,
+  selectWinCombo,
+  selectFields,
+} from "./selectors";
 
 function App() {
-  const [gameState, setGameState] = useState(store.getState());
+  const currentPlayer = useSelector(selectCurrentPlayer);
+  const draw = useSelector(selectDraw);
+  const winCombo = useSelector(selectWinCombo);
+  const fields = useSelector(selectFields);
 
-  useEffect(() => {
-    const unsubscribe = store.subscribe(() => {
-      setGameState(store.getState());
-    });
-    return unsubscribe;
-  }, []);
+  const dispatch = useDispatch();
 
   const handleClick = (index: number) => {
-    store.dispatch({ type: "MAKE_MOVE", index });
+    dispatch({ type: "MAKE_MOVE", payload: { index } });
   };
 
   const handleReset = () => {
-    store.dispatch({ type: "RESET_GAME" });
+    dispatch({ type: "RESET_GAME" });
   };
 
   return (
     <div className="app">
       <h1>Крестики-Нолики</h1>
-      <Info
-        currentPlayer={gameState.currentPlayer}
-        draw={gameState.draw}
-        win={!!gameState.winCombo}
-      />
-      <Fields
-        fields={gameState.fields}
-        onClick={handleClick}
-        winCombo={gameState.winCombo}
-      />
+      <Info currentPlayer={currentPlayer} draw={draw} win={!!winCombo} />
+      <Fields fields={fields} onClick={handleClick} winCombo={winCombo} />
       <button onClick={handleReset} className="reset">
         Новая Игра
       </button>

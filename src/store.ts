@@ -1,3 +1,4 @@
+import { createStore } from "redux";
 import { checkWin, checkDraw } from "./actions";
 import { defaultFields } from "./constants";
 import { Field, Player } from "./types";
@@ -9,7 +10,9 @@ type GameState = {
   draw: boolean;
 };
 
-type Action = { type: "MAKE_MOVE"; index: number } | { type: "RESET_GAME" };
+type Action =
+  | { type: "MAKE_MOVE"; payload: { index: number } }
+  | { type: "RESET_GAME" };
 
 const initialState: GameState = {
   fields: defaultFields,
@@ -18,15 +21,16 @@ const initialState: GameState = {
   draw: false,
 };
 
-const gameReducer = (state: GameState, action: Action): GameState => {
+function gameReducer(state = initialState, action: Action): GameState {
   switch (action.type) {
     case "MAKE_MOVE": {
-      if (state.fields[action.index] || state.winCombo || state.draw) {
+      const { index } = action.payload;
+      if (state.fields[index] || state.winCombo || state.draw) {
         return state;
       }
 
       const newFields = [...state.fields];
-      newFields[action.index] = state.currentPlayer;
+      newFields[index] = state.currentPlayer;
 
       const winCombo = checkWin(newFields, state.currentPlayer);
       if (winCombo) {
@@ -50,29 +54,9 @@ const gameReducer = (state: GameState, action: Action): GameState => {
     default:
       return state;
   }
-};
+}
 
-export const createStore = (
-  reducer: typeof gameReducer,
-  initialState: GameState
-) => {
-  let state = initialState;
-  const listeners: (() => void)[] = [];
+export const store = createStore(gameReducer);
 
-  return {
-    dispatch: (action: Action) => {
-      state = reducer(state, action);
-      listeners.forEach((listener) => listener());
-    },
-    getState: () => state,
-    subscribe: (listener: () => void) => {
-      listeners.push(listener);
-      return () => {
-        const index = listeners.indexOf(listener);
-        if (index > -1) listeners.splice(index, 1);
-      };
-    },
-  };
-};
-
-export const store = createStore(gameReducer, initialState);
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
