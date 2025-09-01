@@ -1,17 +1,18 @@
 import React from "react";
-import { Player } from "../../types";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store";
 
-interface InfoProps {
-    currentPlayer: Player;
-    draw: boolean;
-    win: boolean;
-}
+export const Info: React.FC = () => {
+  const currentPlayer = useSelector((state: RootState) => state.currentPlayer);
+  const winCombo = useSelector((state: RootState) => state.winCombo);
+  const draw = useSelector((state: RootState) => state.draw);
 
-export const Info: React.FC<InfoProps> = ({ currentPlayer, draw, win }) => {
-    const status = draw
+  const win = !!winCombo;
+
+  const status = draw
     ? "Ничья"
     : win
     ? `Выиграл ${currentPlayer}`
     : `Сейчас ходит ${currentPlayer}`;
-    return <span className='turn'>{status}</span>
-}
+  return <span className="turn">{status}</span>;
+};

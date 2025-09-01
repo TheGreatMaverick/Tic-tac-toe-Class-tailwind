@@ -1,25 +1,29 @@
 import React from "react";
-import { Field } from "../../types";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../store";
 
-interface FieldsProps {
-    fields: Field[];
-    onClick: (index: number) => void;
-    winCombo: number[] | null;
-}
+export const Fields: React.FC = () => {
+  const fields = useSelector((state: RootState) => state.fields);
+  const winCombo = useSelector((state: RootState) => state.winCombo);
+  const dispatch = useDispatch();
 
-export const Fields: React.FC<FieldsProps> = ({
-    fields,
-    onClick,
-    winCombo,
-}) => {
-    return (
-        <div className="fields">
-        {fields.map((field, index) => (
-          <div onClick={() => onClick(index)} className={
-            "field " + (winCombo && winCombo.includes(index) ? "active" : "")} key={index}>
-            {field}
-          </div>
-        ))}
-      </div>
-    );
+  const handleClick = (index: number) => {
+    dispatch({ type: "MAKE_MOVE", payload: { index } });
+  };
+
+  return (
+    <div className="fields">
+      {fields.map((field, index) => (
+        <div
+          onClick={() => handleClick(index)}
+          className={
+            "field " + (winCombo && winCombo.includes(index) ? "active" : "")
+          }
+          key={index}
+        >
+          {field}
+        </div>
+      ))}
+    </div>
+  );
 };

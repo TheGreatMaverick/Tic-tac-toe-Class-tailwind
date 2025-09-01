@@ -1,10 +1,10 @@
 import { createStore } from "redux";
 import { checkWin, checkDraw } from "./actions";
 import { defaultFields } from "./constants";
-import { Field, Player } from "./types";
+import { Player } from "./types";
 
 type GameState = {
-  fields: Field[];
+  fields: Array<"X" | "O" | "">;
   currentPlayer: Player;
   winCombo: number[] | null;
   draw: boolean;
