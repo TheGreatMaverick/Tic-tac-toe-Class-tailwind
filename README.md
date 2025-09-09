@@ -1,3 +1,3 @@
-# Tic-tac-toe-Redux
+# Tic-tac-toe-Class-tailwind
 
-Module 2. Frontend / 8. StateManagementReduxBasics / Task 1
+Module 2. Frontend / 10. Epilogue / Task 1
