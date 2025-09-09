@@ -1,18 +1,34 @@
 import React from "react";
-import { useSelector } from "react-redux";
+import { connect } from "react-redux";
 import { RootState } from "../../store";
 
-export const Info: React.FC = () => {
-  const currentPlayer = useSelector((state: RootState) => state.currentPlayer);
-  const winCombo = useSelector((state: RootState) => state.winCombo);
-  const draw = useSelector((state: RootState) => state.draw);
+interface InfoProps {
+  currentPlayer: "X" | "O";
+  winCombo: number[] | null;
+  draw: boolean;
+}
 
-  const win = !!winCombo;
+class Info extends React.Component<InfoProps> {
+  render() {
+    const { currentPlayer, winCombo, draw } = this.props;
+    const win = !!winCombo;
 
-  const status = draw
-    ? "Ничья"
-    : win
-    ? `Выиграл ${currentPlayer}`
-    : `Сейчас ходит ${currentPlayer}`;
-  return <span className="turn">{status}</span>;
-};
+    const status = draw
+      ? "Ничья"
+      : win
+      ? `Выиграл ${currentPlayer}`
+      : `Сейчас ходит ${currentPlayer}`;
+
+    return <span className="text-2xl font-bold">{status}</span>;
+  }
+}
+
+const mapStateToProps = (state: RootState) => ({
+  currentPlayer: state.currentPlayer,
+  winCombo: state.winCombo,
+  draw: state.draw,
+});
+
+export default connect(mapStateToProps)(Info);
+
+export { Info };

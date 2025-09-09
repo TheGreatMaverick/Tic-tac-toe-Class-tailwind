@@ -1,29 +1,50 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { connect } from "react-redux";
 import { RootState } from "../../store";
 
-export const Fields: React.FC = () => {
-  const fields = useSelector((state: RootState) => state.fields);
-  const winCombo = useSelector((state: RootState) => state.winCombo);
-  const dispatch = useDispatch();
+interface FieldsProps {
+  fields: Array<"X" | "O" | "">;
+  winCombo: number[] | null;
+  dispatch: any;
+}
 
-  const handleClick = (index: number) => {
-    dispatch({ type: "MAKE_MOVE", payload: { index } });
+class Fields extends React.Component<FieldsProps> {
+  handleClick = (index: number) => {
+    this.props.dispatch({ type: "MAKE_MOVE", payload: { index } });
   };
 
-  return (
-    <div className="fields">
-      {fields.map((field, index) => (
-        <div
-          onClick={() => handleClick(index)}
-          className={
-            "field " + (winCombo && winCombo.includes(index) ? "active" : "")
-          }
-          key={index}
-        >
-          {field}
-        </div>
-      ))}
-    </div>
-  );
-};
+  render() {
+    const { fields, winCombo } = this.props;
+
+    return (
+      <div className="grid grid-cols-3 grid-rows-3 gap-2 w-80 h-80 my-5">
+        {fields.map((field, index) => (
+          <div
+            onClick={() => this.handleClick(index)}
+            className={`
+              flex justify-center items-center text-4xl cursor-pointer 
+              bg-gray-200 outline-solid outline-1 shadow-md rounded transition-colors duration-200
+              ${
+                winCombo && winCombo.includes(index)
+                  ? "bg-gray-800 text-gray-100 hover:bg-gray-800"
+                  : "hover:bg-gray-200"
+              }
+            `}
+            key={index}
+          >
+            {field}
+          </div>
+        ))}
+      </div>
+    );
+  }
+}
+
+const mapStateToProps = (state: RootState) => ({
+  fields: state.fields,
+  winCombo: state.winCombo,
+});
+
+export default connect(mapStateToProps)(Fields);
+
+export { Fields };
